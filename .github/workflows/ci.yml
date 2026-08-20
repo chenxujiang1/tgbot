@@ -91,7 +91,11 @@ jobs:
           key: android-arm64
       - name: Install pinned Android packages
         shell: bash
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;26.1.10909125"
+        run: |
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager"
+          "$sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;26.1.10909125"
       - run: npm ci
       - run: npm run tauri -- android init --ci --skip-targets-install
       - run: npm run tauri -- android build --apk --target aarch64 --ci
