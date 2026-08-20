@@ -1,0 +1,50 @@
+[package]
+name = "teleframe"
+version = "0.1.0"
+description = "A local-first Telegram Bot inbox"
+authors = ["TeleFrame Contributors"]
+license = "Apache-2.0"
+edition = "2021"
+rust-version = "1.85"
+
+[lib]
+name = "teleframe_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.5", features = [] }
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+futures-util = "0.3"
+filetime = "0.2"
+fs2 = "0.4"
+mime_guess = "2"
+rand = "0.9"
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls", "stream"] }
+rusqlite = { version = "0.32", features = ["bundled", "backup"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2.11", features = ["protocol-asset", "tray-icon"] }
+tauri-plugin-dialog = "2.6"
+tauri-plugin-keyring-store = "0.2"
+tauri-plugin-notification = "2.3"
+tauri-plugin-opener = "2.5"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "io-util"] }
+tokio-util = { version = "0.7", features = ["rt", "io"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+zeroize = { version = "1", features = ["zeroize_derive"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+ndk-context = "0.1"
+tao = "0.35"
+tauri-plugin-android-fs = "29"
+
+[dev-dependencies]
+tempfile = "3"

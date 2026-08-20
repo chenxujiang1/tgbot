@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.npm-cache/
+src-tauri/target/
+src-tauri/gen/
+*.log
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+
+# Local-only roadmap; intentionally excluded from remote repositories.
+/LOCAL_DEVELOPMENT_PLAN.md
+
+# Local Android release keys and signing metadata. Never commit this directory.
+/.release-secrets/
+
+# Locally signed release packages are published separately, never as source files.
+/release-artifacts/

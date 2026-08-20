@@ -1,0 +1,8 @@
+name,version,license,repository
+"@tanstack/react-virtual","3.14.9","MIT",""
+"@tanstack/virtual-core","3.17.7","MIT",""
+"@tauri-apps/api","2.11.1","Apache-2.0 OR MIT",""
+"lucide-react","0.468.0","ISC",""
+"react","19.2.8","MIT",""
+"react-dom","19.2.8","MIT",""
+"scheduler","0.27.0","MIT",""

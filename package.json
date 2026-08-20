@@ -1,0 +1,41 @@
+{
+  "name": "teleframe",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "prebuild": "node scripts/prepare-android.mjs",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:android:smoke": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/android-smoke.ps1",
+    "licenses:npm": "node scripts/generate-npm-license-report.mjs",
+    "licenses:npm:check": "node scripts/generate-npm-license-report.mjs --check",
+    "test:watch": "vitest",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tanstack/react-virtual": "^3.14.9",
+    "@tauri-apps/api": "2.11.1",
+    "lucide-react": "^0.468.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.11.4",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@types/react": "^19.0.3",
+    "@types/react-dom": "^19.0.2",
+    "@vitejs/plugin-react": "6.0.5",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.7.2",
+    "vite": "8.2.0",
+    "vitest": "4.1.10"
+  },
+  "overrides": {
+    "nanoid": "3.3.18"
+  }
+}

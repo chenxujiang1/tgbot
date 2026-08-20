@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-capability",
+  "description": "Minimum permissions for the TeleFrame main window",
+  "windows": ["main"],
+  "permissions": ["core:default", "notification:default"]
+}

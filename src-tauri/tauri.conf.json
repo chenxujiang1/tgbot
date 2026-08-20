@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TeleFrame",
+  "version": "0.1.0",
+  "identifier": "com.teleframe.inbox",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{
+      "title": "TeleFrame",
+      "width": 1280,
+      "height": 780,
+      "minWidth": 860,
+      "minHeight": 560,
+      "center": true,
+      "decorations": true
+    }],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost data: blob:; media-src 'self' asset: http://asset.localhost blob:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost",
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$APPCACHE/media/**",
+          "$APPCACHE/thumbnails/**",
+          "$APPDATA/outbox/**",
+          "$APPDATA/sent/**"
+        ]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Productivity",
+    "copyright": "Copyright 2026 TeleFrame Contributors",
+    "license": "Apache-2.0",
+    "licenseFile": "../LICENSE",
+    "resources": {
+      "../LICENSE": "licenses/LICENSE",
+      "../PRIVACY.md": "licenses/PRIVACY.md",
+      "../THIRD_PARTY_NPM_LICENSES.csv": "licenses/THIRD_PARTY_NPM_LICENSES.csv",
+      "../THIRD_PARTY_RUST_ANDROID_LICENSES.html": "licenses/THIRD_PARTY_RUST_ANDROID_LICENSES.html",
+      "../THIRD_PARTY_RUST_WINDOWS_LICENSES.html": "licenses/THIRD_PARTY_RUST_WINDOWS_LICENSES.html"
+    },
+    "shortDescription": "Local Telegram Bot inbox",
+    "longDescription": "Manage multiple Telegram bots and reply to conversations from a local-first inbox."
+  }
+}
