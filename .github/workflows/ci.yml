@@ -75,11 +75,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-java@v4
+      # The generated Gradle project lives under ignored src-tauri/gen and does
+      # not exist until `tauri android init`; setup-java's Gradle cache cannot
+      # derive a key before that step on a clean checkout.
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
-          cache: gradle
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
