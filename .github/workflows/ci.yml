@@ -101,20 +101,28 @@ jobs:
           "$sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;26.1.10909125"
       - run: npm ci
       - run: npm run tauri -- android init --ci --skip-targets-install
-      - run: npm run tauri -- android build --apk --target aarch64 --ci
+      - run: npm run tauri -- android build --apk --split-per-abi --target aarch64 --ci
       - name: Verify Android legal resources
         shell: bash
         run: |
-          apk_directory=src-tauri/gen/android/app/build/outputs/apk/arm64/release
-          mapfile -t apks < <(find "$apk_directory" -maxdepth 1 -type f -name '*.apk' -print)
+          apk_root=src-tauri/gen/android/app/build/outputs/apk
+          mapfile -t apks < <(find "$apk_root" -type f -name '*.apk' -print)
           if [ "${#apks[@]}" -ne 1 ]; then
             printf '::error::Expected exactly one ARM64 release APK, found %s\n' "${#apks[@]}"
-            find src-tauri/gen/android/app/build/outputs/apk -maxdepth 4 -type f -print || true
+            find "$apk_root" -type f -print || true
             exit 1
           fi
           apk="${apks[0]}"
           unzip -Z1 "$apk" > apk-entries.txt
           missing=0
+          if ! grep -Fxq 'lib/arm64-v8a/libteleframe_lib.so' apk-entries.txt; then
+            printf '::error file=%s::APK is missing the ARM64 TeleFrame native library\n' "$apk"
+            missing=1
+          fi
+          if grep -Eq '^lib/(armeabi-v7a|x86|x86_64)/libteleframe_lib\.so$' apk-entries.txt; then
+            printf '::error file=%s::ARM64 APK contains an unexpected TeleFrame native ABI\n' "$apk"
+            missing=1
+          fi
           for document in LICENSE PRIVACY.md THIRD_PARTY_NPM_LICENSES.csv THIRD_PARTY_RUST_ANDROID_LICENSES.html THIRD_PARTY_RUST_WINDOWS_LICENSES.html; do
             if ! grep -Fxq "assets/licenses/$document" apk-entries.txt; then
               printf '::error file=%s::APK is missing assets/licenses/%s\n' "$apk" "$document"
@@ -125,5 +133,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: teleframe-android-arm64-unsigned
-          path: src-tauri/gen/android/app/build/outputs/apk/arm64/release/*.apk
+          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
