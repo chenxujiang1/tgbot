@@ -46,8 +46,11 @@ jobs:
         run: |
           cargo about generate src-tauri/about.hbs --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc --locked --fail --output-file THIRD_PARTY_RUST_WINDOWS_LICENSES.generated.html
           cargo about generate src-tauri/about.hbs --manifest-path src-tauri/Cargo.toml --target aarch64-linux-android --locked --fail --output-file THIRD_PARTY_RUST_ANDROID_LICENSES.generated.html
-          if ((Get-FileHash THIRD_PARTY_RUST_WINDOWS_LICENSES.generated.html).Hash -ne (Get-FileHash THIRD_PARTY_RUST_WINDOWS_LICENSES.html).Hash) { throw "Windows Rust license report is stale" }
-          if ((Get-FileHash THIRD_PARTY_RUST_ANDROID_LICENSES.generated.html).Hash -ne (Get-FileHash THIRD_PARTY_RUST_ANDROID_LICENSES.html).Hash) { throw "Android Rust license report is stale" }
+          function Read-NormalizedReport([string]$Path) {
+            return [System.IO.File]::ReadAllText((Resolve-Path $Path)).Replace("`r`n", "`n").Replace("`r", "`n")
+          }
+          if ((Read-NormalizedReport THIRD_PARTY_RUST_WINDOWS_LICENSES.generated.html) -cne (Read-NormalizedReport THIRD_PARTY_RUST_WINDOWS_LICENSES.html)) { throw "Windows Rust license report is stale" }
+          if ((Read-NormalizedReport THIRD_PARTY_RUST_ANDROID_LICENSES.generated.html) -cne (Read-NormalizedReport THIRD_PARTY_RUST_ANDROID_LICENSES.html)) { throw "Android Rust license report is stale" }
       - name: Reject committed Telegram token patterns
         shell: pwsh
         run: |
@@ -102,13 +105,25 @@ jobs:
       - name: Verify Android legal resources
         shell: bash
         run: |
-          apk=$(find src-tauri/gen/android/app/build/outputs/apk/arm64/release -name '*-unsigned.apk' -print -quit)
-          test -n "$apk"
+          apk_directory=src-tauri/gen/android/app/build/outputs/apk/arm64/release
+          mapfile -t apks < <(find "$apk_directory" -maxdepth 1 -type f -name '*.apk' -print)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            printf '::error::Expected exactly one ARM64 release APK, found %s\n' "${#apks[@]}"
+            find src-tauri/gen/android/app/build/outputs/apk -maxdepth 4 -type f -print || true
+            exit 1
+          fi
+          apk="${apks[0]}"
+          unzip -Z1 "$apk" > apk-entries.txt
+          missing=0
           for document in LICENSE PRIVACY.md THIRD_PARTY_NPM_LICENSES.csv THIRD_PARTY_RUST_ANDROID_LICENSES.html THIRD_PARTY_RUST_WINDOWS_LICENSES.html; do
-            unzip -Z1 "$apk" | grep -Fx "assets/licenses/$document"
+            if ! grep -Fxq "assets/licenses/$document" apk-entries.txt; then
+              printf '::error file=%s::APK is missing assets/licenses/%s\n' "$apk" "$document"
+              missing=1
+            fi
           done
+          exit "$missing"
       - uses: actions/upload-artifact@v4
         with:
           name: teleframe-android-arm64-unsigned
-          path: src-tauri/gen/android/app/build/outputs/apk/arm64/release/*-unsigned.apk
+          path: src-tauri/gen/android/app/build/outputs/apk/arm64/release/*.apk
           if-no-files-found: error
